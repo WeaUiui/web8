@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Анкета</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+  <h2>Анкета</h2>
+
+  <form id="myForm">
+    <label>Ім’я:
+      <input type="text" name="name" required>
+    </label><br><br>
+
+    <label>Email:
+      <input type="email" name="email" required>
+    </label><br><br>
+
+    <label>Повідомлення:</label><br>
+    <textarea name="message" required></textarea><br><br>
+
+    <button type="submit">Надіслати</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+  $(document).ready(function(){
+    $('#myForm').on('submit', function(e) {
+      e.preventDefault(); // Запобігаємо перезавантаженню сторінки
+
+      const form = $(this);
+      const result = $('#result');
+
+      // Використовуємо jQuery для AJAX-запиту
+      $.ajax({
+        url: 'save.php',
+        type: 'POST',
+        data: form.serialize(), // Серіалізуємо дані форми
+        dataType: 'json', // Очікуємо відповідь у форматі JSON
+        success: function(response) {
+          if (response.status === 'ok') {
+            result.html('<b>Анкету успішно заповнено!</b>');
+            form[0].reset(); // Очищаємо форму
+          } else {
+            result.html('<b>Помилка:</b> ' + (response.message || 'Невідома помилка'));
+          }
+        },
+        error: function(xhr, status, error) {
+          result.html('Помилка мережі при відправці запиту або невірна відповідь від сервера.');
+          console.error('AJAX Error:', status, error);
+        }
+      });
+    });
+  });
+  </script>
+</body>
+</html>
